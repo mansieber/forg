@@ -29,7 +29,7 @@ private slots:
 private:
     Ui::EditCatchDialog *ui;
     CatchModel *catchModel;
-    QSqlTableModel *baitModel, *speciesModel;
+    QSqlTableModel *baitModel, *speciesModel, *sessionModel;
     QDataWidgetMapper *mapper;
     int findSessionId();
     QString sessionToString(const QModelIndex cIndex);

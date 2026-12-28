@@ -380,6 +380,7 @@ void MainWindow::editSession(QModelIndex index)
     if ( index.isValid() ) {
         QSqlRecord record = sessionModel->record(index.row());
         int sessionId = record.value(SessionProxyModel::SessionId).toInt();
+        qDebug() << "MainWindow: edit session called; row is " << index.row() << "; id is " << sessionId;
         EditSessionDialog editSessionDialog(db, sessionId, this);
         editSessionDialog.exec();
         updateView();
@@ -392,7 +393,6 @@ void MainWindow::editSession(QModelIndex index)
  */
 void MainWindow::editSession()
 {
-    qDebug() << "MainWindow: edit session called.";
     QModelIndex index = ui->sessionTable->currentIndex();      // get the selected index
     if ( index.isValid() )
         editSession(index);
