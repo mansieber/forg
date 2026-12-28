@@ -16,6 +16,7 @@
 #include <QtDebug>
 #include <QSqlRecord>
 #include <QSqlQuery>
+#include <QSqlError>
 #include <QSqlRelationalDelegate>
 #include <QtMath>
 
@@ -30,9 +31,11 @@ EditCatchDialog::EditCatchDialog(QSqlDatabase db, int id, QWidget *parent) :
     catchModel->setTable("Catch");
 
     catchModel->setRelation(CatchModel::CatchSessionId , QSqlRelation(SESSION_TABLE, SESSION_COLUMN_ID, SESSION_COLUMN_STARTTIME));
+        sessionModel = catchModel->relationModel(CatchModel::CatchSessionId);
+    while ( sessionModel->canFetchMore() )
+        sessionModel->fetchMore();
 
     catchModel->setRelation(CatchModel::CatchBaitId, QSqlRelation(BAIT_TABLE, BAIT_COLUMN_ID, BAIT_COLUMN_NAME));
-
     baitModel = catchModel->relationModel(CatchModel::CatchBaitId);
     baitModel->setSort(BaitModel::BaitName, Qt::AscendingOrder); // Baits shall be sorted alphabetically
     baitModel->select();
@@ -197,8 +200,14 @@ void EditCatchDialog::onEditTimeFinished()
         qDebug() << "EditCatchDialog: no session found! session id = " << session;
         catchModel->setData(catchModel->index(mapper->currentIndex(), CatchModel::CatchSessionId), 0);
     } else {
+        bool result;
         qDebug() << "EditCatchDialog: session found: id = " << session;
-        catchModel->setData(catchModel->index(mapper->currentIndex(), CatchModel::CatchSessionId), session);
+
+        result = catchModel->setData(catchModel->index(mapper->currentIndex(), CatchModel::CatchSessionId), session);
+        qDebug() << "EditCatchDialog: session id stored successfully = " << result;
+        if ( ! result ) {
+            qDebug() << "EditCatchDialog: SQL-Error: " << catchModel->lastError().text();
+        }
     }
 
     ui->displaySession->setText(
@@ -217,15 +226,19 @@ int EditCatchDialog::findSessionId()
     int sessionId = 0;
     QSqlQuery query;
     QDateTime timeCatch = ui->editCatchTime->dateTime();
+//    qDebug() << "EditCatchDialog: Catch time = " << timeCatch;
     query.exec("SELECT * FROM Session");
     while ( query.next() ) {
         QDateTime timeStart = query.value(SessionProxyModel::SessionStartTime).toDateTime();
         QDateTime timeEnd = query.value(SessionProxyModel::SessionEndTime).toDateTime();
+//        qDebug() << "EditCatchDialog: Session from " << timeStart << " to " << timeEnd;
         if ( timeStart <= timeCatch && timeEnd >= timeCatch ) {
             sessionId = query.value(SessionProxyModel::SessionId).toInt();
+            qDebug() << "EditCatchDialog: Session found; id = " << sessionId;
             break;
         }
     }
+//    qDebug() << "EditCatchDialog: Session searched; id = " << sessionId;
     return sessionId;
 }
 

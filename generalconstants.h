@@ -1,7 +1,7 @@
 #ifndef GENERALCONSTANTS_H
 #define GENERALCONSTANTS_H
 
-#define VERSION "1.0.0"
+#define VERSION "1.0.1"
 #define APPLICATION_NAME "forg"
 #define AUTHOR "Doc Manni"
 
